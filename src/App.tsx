@@ -1,4 +1,5 @@
 import { TodoItem } from './components/TodoItem/TodoItem.tsx';
+import { TodoForm } from './components/TodoForm/TodoForm.tsx';
 import './App.css'
 import type { TodoItemType } from "./shared/types.ts";
 import { useState } from "react";
@@ -19,6 +20,7 @@ const mockTodos: TodoItemType[] = [{
 
 function App() {
   const [todos, setTodos] = useState<TodoItemType[]>(mockTodos);
+  const completedTodosCount = todos.filter((todo) => todo.isChecked).length;
 
   const handleTaskCheckedChange = (id: number) => {
     setTodos((prevState) => {
@@ -35,30 +37,57 @@ function App() {
     });
   }
 
-  // TODO: реализовать компонент TodoForm для добавления новой задачи.
-  //
-  // Подсказки:
-  // 1. Создайте новый компонент в src/components/TodoForm/TodoForm.tsx
-  // 2. Внутри компонента понадобится:
-  //    - поле ввода <input /> для текста новой задачи
-  //    - локальное состояние через useState для хранения введённого текста
-  //    - кнопка "Добавить задачу", по клику на которую вызывается колбэк из props
-  // 3. Опишите тип пропсов, например:
-  //      type TodoFormProps = { onAdd: (todoItem: TodoItemType) => void }
-  // 4. В App.tsx:
-  //    - импортируйте TodoForm
-  //    - напишите функцию handleAddTodo, которая через setTodos добавит новую задачу в список
-  //      (не забудьте сгенерировать уникальный id — например, через Date.now() или crypto.randomUUID())
-  //    - добавьте <TodoForm onAdd={handleAddTodo} /> над списком задач
-  // 5. Подумайте про крайние случаи: пустая строка, пробелы, очистка инпута после добавления.
+  const handleAddTodo = (label: string) => {
+    const todoItem: TodoItemType = {
+      id: Date.now(),
+      label,
+      isChecked: false
+    }
+
+    setTodos((prevState) => {
+      return [todoItem, ...prevState];
+    });
+  }
 
   return (
-      <div className="todo-list">
-        {/* Сюда позже нужно добавить <TodoForm onAdd={handleAddTodo} /> */}
-        {todos.map((value) => (
+    <main className="app">
+      <section className="hero-section">
+        <div className="brand">
+          <img src="/taskflow-logo.svg" alt="TaskFlow" />
+          <span>TaskFlow</span>
+        </div>
+        <div className="hero-content">
+          <div>
+            <p className="eyebrow">Личный список дел</p>
+            <h1>Держите день под контролем</h1>
+            <p className="hero-text">
+              Добавляйте задачи, отмечайте готовое и сразу видите, сколько дел уже закрыто.
+            </p>
+          </div>
+          <img className="hero-illustration" src="/productive-day.svg" alt="Иллюстрация списка задач" />
+        </div>
+      </section>
+
+      <section className="todo-card" aria-label="Список задач">
+        <div className="todo-card-header">
+          <div>
+            <p className="eyebrow">Сегодня</p>
+            <h2>Мои задачи</h2>
+          </div>
+          <div className="progress-pill">
+            {completedTodosCount}/{todos.length}
+          </div>
+        </div>
+
+        <TodoForm onAdd={handleAddTodo} />
+
+        <div className="todo-list">
+          {todos.map((value) => (
             <TodoItem id={value.id} key={value.id} label={value.label} done={value.isChecked} onChange={handleTaskCheckedChange} />
-        ))}
-      </div>
+          ))}
+        </div>
+      </section>
+    </main>
   )
 }
 

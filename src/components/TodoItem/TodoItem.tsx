@@ -9,13 +9,12 @@ export function TodoItem(props: TodoItemProps) {
     const { id, label, done, onChange } = props;
 
     function handleChange() {
-        console.log('Ты нажал на checkbox! Молодчинка')
         onChange(id);
     }
 
     return (
-        <div className="todo-item">
-            <input type="checkbox" checked={done} onChange={handleChange} />
+        <div className={`todo-item ${done ? 'todo-item_done' : ''}`}>
+            <input type="checkbox" checked={done} onChange={handleChange} aria-label={label} />
             <span>{label}</span>
         </div>
     )
